@@ -34,10 +34,15 @@
 
   #topbar { position:absolute; top:1.5%; left:2.5%; right:2.5%; display:flex;
     justify-content:space-between; align-items:center; z-index:30; pointer-events:none; }
-  #stars { font-size:min(5vw,42px); background:rgba(255,255,255,.65); border-radius:999px;
+  #topbar .tbgroup { display:flex; align-items:center; gap:min(1.6vw,12px); }
+  #stars { font-size:min(4.6vw,38px); background:rgba(255,255,255,.65); border-radius:999px;
     padding:.1em .6em; box-shadow:0 4px 0 rgba(0,0,0,.08); color:#ffb703; }
-  #title { font-size:min(4.6vw,38px); color:#ff5d8f; text-shadow:0 2px 0 #fff;
-    background:rgba(255,255,255,.55); border-radius:999px; padding:.05em .7em; }
+  #level { font-size:min(4.2vw,32px); background:rgba(255,255,255,.65); border-radius:999px;
+    padding:.1em .6em; box-shadow:0 4px 0 rgba(0,0,0,.08); color:#ff5d8f; }
+  .tbbtn { pointer-events:auto; font-family:inherit; border:none; cursor:pointer;
+    font-size:min(5.2vw,38px); line-height:1; padding:.14em .18em; border-radius:50%;
+    background:rgba(255,255,255,.85); box-shadow:0 4px 0 rgba(0,0,0,.12); }
+  .tbbtn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.12); }
 
   .target { position:absolute; transform:translate(-50%,-50%); z-index:20;
     width:min(15vw,120px); height:min(15vw,120px); display:flex; align-items:center;
@@ -57,11 +62,11 @@
   .healed { position:absolute; transform:translate(-50%,-50%); z-index:18;
     font-size:min(7vw,54px); pointer-events:none; animation:pop .4s ease-out; }
 
-  #tray { position:absolute; left:0; right:0; bottom:0; height:23%;
-    display:flex; align-items:center; justify-content:center; gap:min(3vw,28px);
+  #tray { position:absolute; left:0; right:0; bottom:0; height:22%;
+    display:flex; align-items:center; justify-content:center; gap:min(1.8vw,16px);
     background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.55));
-    z-index:25; padding:0 2%; }
-  .tool { width:14%; max-width:130px; aspect-ratio:1; touch-action:none; cursor:grab;
+    z-index:25; padding:0 1.5%; }
+  .tool { width:11.5%; max-width:112px; aspect-ratio:1; touch-action:none; cursor:grab;
     display:flex; align-items:center; justify-content:center; position:relative;
     background:#fff; border-radius:26%; box-shadow:0 6px 0 rgba(0,0,0,.12), inset 0 0 0 4px #fff;
     border:4px solid #ffe1ec; transition:transform .12s ease; }
@@ -111,8 +116,14 @@
     <svg class="scene" viewBox="0 0 1000 700" preserveAspectRatio="none" id="scene"></svg>
 
     <div id="topbar">
-      <div id="stars">&#x2B50; &#xD7; <span id="starCount">0</span></div>
-      <div id="title">&#x1F469;&#x200D;&#x2695;&#xFE0F; Doctor Saira</div>
+      <div class="tbgroup">
+        <div id="stars">&#x2B50; &#xD7; <span id="starCount">0</span></div>
+        <div id="level">Level <span id="levelNum">1</span></div>
+      </div>
+      <div class="tbgroup">
+        <button id="musicBtn" class="tbbtn" title="Music">&#x1F3B5;</button>
+        <button id="restartBtn" class="tbbtn" title="Restart">&#x1F504;</button>
+      </div>
     </div>
 
     <div id="targets"></div>
@@ -175,15 +186,18 @@
   const E = {
     hot:"\u{1F975}", snow:"❄️", heartGrow:"\u{1F497}", heart:"❤️",
     germ:"\u{1F9A0}", sparkle:"✨", arm:"\u{1F4AA}", bluedot:"\u{1F535}",
-    ouch:"\u{1F915}", bandage:"\u{1FA79}", star:"⭐", glowstar:"\u{1F31F}", spheart:"\u{1F496}"
+    ouch:"\u{1F915}", bandage:"\u{1FA79}", star:"⭐", glowstar:"\u{1F31F}", spheart:"\u{1F496}",
+    cough:"\u{1F927}", mask:"\u{1F637}", eye:"\u{1F623}"
   };
   // ailment -> { tool, anchor[x%,y%], cue, healed }
   const AILMENTS = {
-    fever:     { tool:"thermometer", x:50, y:17, cue:E.hot,       healed:E.snow },
-    heartbeat: { tool:"stethoscope", x:50, y:47, cue:E.heartGrow, healed:E.heart },
-    germs:     { tool:"medicine",    x:50, y:67, cue:E.germ,      healed:E.sparkle },
-    shot:      { tool:"syringe",     x:30, y:54, cue:E.arm,       healed:E.bluedot },
-    cut:       { tool:"bandage",     x:70, y:54, cue:E.ouch,      healed:E.bandage },
+    fever:     { tool:"thermometer", x:50, y:15, cue:E.hot,       healed:E.snow },
+    eye:       { tool:"eyedrops",    x:40, y:19, cue:E.eye,       healed:E.sparkle },
+    cough:     { tool:"mask",        x:60, y:27, cue:E.cough,     healed:E.mask },
+    heartbeat: { tool:"stethoscope", x:50, y:45, cue:E.heartGrow, healed:E.heart },
+    germs:     { tool:"medicine",    x:50, y:65, cue:E.germ,      healed:E.sparkle },
+    shot:      { tool:"syringe",     x:28, y:54, cue:E.arm,       healed:E.bluedot },
+    cut:       { tool:"bandage",     x:72, y:54, cue:E.ouch,      healed:E.bandage },
   };
   const PATIENTS = [
     { type:"bear",  name:"Teddy",   fur:"#d9ab78", inner:"#f3e0c4", nose:"#5b4636" },
@@ -198,8 +212,10 @@
     medicine: `<svg viewBox="0 0 100 100"><rect x="38" y="6" width="24" height="14" rx="3" fill="#bcd"/><rect x="32" y="20" width="36" height="64" rx="12" fill="#cdeafe" stroke="#7ec8ff" stroke-width="3"/><rect x="32" y="50" width="36" height="34" rx="12" fill="#ff8fb1"/><rect x="36" y="50" width="28" height="6" fill="#ff6f9c"/><text x="50" y="74" font-size="20" text-anchor="middle" fill="#fff" font-family="Arial">+</text></svg>`,
     syringe: `<svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="30" y="40" width="44" height="20" rx="6" fill="#eaf6ff" stroke="#7ec8ff" stroke-width="3"/><rect x="30" y="44" width="22" height="12" fill="#cdeafe"/><rect x="16" y="42" width="16" height="16" rx="4" fill="#bcd"/><rect x="74" y="47" width="14" height="6" fill="#bcd"/><rect x="88" y="49" width="10" height="2" fill="#9ab"/></g></svg>`,
     stethoscope: `<svg viewBox="0 0 100 100"><path d="M30 16 V44 a20 20 0 0 0 40 0 V16" fill="none" stroke="#5b6b7b" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="14" r="5" fill="#5b6b7b"/><circle cx="70" cy="14" r="5" fill="#5b6b7b"/><path d="M50 64 V74" stroke="#5b6b7b" stroke-width="6"/><circle cx="50" cy="82" r="14" fill="#9fb3c8" stroke="#5b6b7b" stroke-width="4"/><circle cx="50" cy="82" r="6" fill="#cdd9e6"/></svg>`,
+    mask: `<svg viewBox="0 0 100 100"><path d="M24 40 q26 -10 52 0 v14 q-26 14 -52 0 Z" fill="#cdeafe" stroke="#7ec8ff" stroke-width="3"/><path d="M26 44 H74 M26 50 H74" stroke="#9fd0f5" stroke-width="2.5"/><path d="M24 42 q-14 -6 -16 8" stroke="#9aa6b2" stroke-width="3" fill="none"/><path d="M76 42 q14 -6 16 8" stroke="#9aa6b2" stroke-width="3" fill="none"/></svg>`,
+    eyedrops: `<svg viewBox="0 0 100 100"><rect x="42" y="10" width="16" height="16" rx="3" fill="#bcd"/><path d="M40 26 h20 v34 a10 10 0 0 1 -20 0 Z" fill="#d8f0ff" stroke="#7ec8ff" stroke-width="3"/><rect x="46" y="60" width="8" height="14" rx="4" fill="#9fd0f5"/><path d="M50 78 q7 9 0 14 q-7 -5 0 -14 Z" fill="#7ec8ff"/></svg>`,
   };
-  const TOOL_ORDER = ["thermometer","stethoscope","medicine","syringe","bandage"];
+  const TOOL_ORDER = ["thermometer","eyedrops","mask","stethoscope","medicine","syringe","bandage"];
 
   // ---------- Patient artwork ----------
   function faceFeatures(p, happy){
@@ -285,7 +301,12 @@
   let currentPatient = null;
   let patientIndex = 0;
   let stars = 0;
+  let level = 1;
   let won = false;
+
+  const TYPE_COUNT = Object.keys(AILMENTS).length;
+  // gentle ramp: L1-2 -> 2 boo-boos, L3-4 -> 3, L5-6 -> 4, L7+ -> 5 (max)
+  function booBooCount(){ return Math.min(2 + Math.floor((level-1)/2), 5, TYPE_COUNT); }
 
   function buildTray(){
     trayEl.innerHTML = "";
@@ -306,10 +327,11 @@
     currentPatient = PATIENTS[patientIndex % PATIENTS.length];
     patientIndex++;
     renderScene(currentPatient, false);
+    document.getElementById("levelNum").textContent = level;
 
     const keys = Object.keys(AILMENTS);
     for(let i=keys.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [keys[i],keys[j]]=[keys[j],keys[i]]; }
-    keys.slice(0,3).forEach(ailment=>{
+    keys.slice(0, booBooCount()).forEach(ailment=>{
       const a = AILMENTS[ailment];
       const t = document.createElement("div");
       t.className = "target";
@@ -418,6 +440,7 @@
     say("Yay! " + currentPatient.name + " is all better! Great job Saira!", 1.6, 1.0);
     confetti();
     stars++; document.getElementById("starCount").textContent = stars;
+    level++;  // next patient is a little harder
     setTimeout(()=>{ document.getElementById("winOverlay").style.display = "flex"; }, 700);
   }
 
@@ -435,13 +458,53 @@
     }
   }
 
+  // ---------- Background music (generated, loops, works offline) ----------
+  let musicOn = true, musicTimer = null, musicGain = null, mStep = 0;
+  const MELODY = [523,659,784,659, 587,698,880,698, 659,784,988,784, 587,698,880,659];
+  const BASS   = [131,0,0,0, 147,0,0,0, 165,0,0,0, 147,0,0,0];
+  function mNote(freq, type, vol){
+    if(!actx || !musicGain) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = actx.currentTime;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t+0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.30);
+    o.connect(g); g.connect(musicGain);
+    o.start(t); o.stop(t+0.33);
+  }
+  function startMusic(){
+    if(!actx || musicTimer) return;
+    musicGain = actx.createGain();
+    musicGain.gain.value = musicOn ? 0.06 : 0.0;
+    musicGain.connect(actx.destination);
+    mStep = 0;
+    musicTimer = setInterval(()=>{
+      mNote(MELODY[mStep % MELODY.length], "triangle", 0.9);
+      const b = BASS[mStep % BASS.length];
+      if(b) mNote(b, "sine", 0.7);
+      mStep++;
+    }, 300);
+  }
+  function toggleMusic(){
+    musicOn = !musicOn;
+    if(musicGain) musicGain.gain.value = musicOn ? 0.06 : 0.0;
+    document.getElementById("musicBtn").innerHTML = musicOn ? "&#x1F3B5;" : "&#x1F507;";
+  }
+
   // ---------- Boot ----------
-  document.getElementById("startBtn").addEventListener("click", ()=>{
-    ensureAudio();
+  function startGame(){
+    ensureAudio(); startMusic();
+    stars = 0; level = 1;
+    document.getElementById("starCount").textContent = stars;
     document.getElementById("startOverlay").style.display = "none";
+    document.getElementById("winOverlay").style.display = "none";
     buildTray();
     newRound();
-  });
+  }
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("restartBtn").addEventListener("click", ()=>{ won = false; startGame(); });
+  document.getElementById("musicBtn").addEventListener("click", toggleMusic);
   document.getElementById("nextBtn").addEventListener("click", ()=>{ ensureAudio(); newRound(); });
 
   document.addEventListener("gesturestart", e=>e.preventDefault());

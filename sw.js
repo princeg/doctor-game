@@ -1,5 +1,5 @@
 // Offline cache so the game works with no Wi-Fi once loaded once.
-const CACHE = "doctor-saira-v1";
+const CACHE = "doctor-saira-v2";
 const ASSETS = [
   "./", "index.html", "manifest.webmanifest",
   "apple-touch-icon.png", "icon-192.png", "icon-512.png"
